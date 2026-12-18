@@ -54,15 +54,20 @@ python main.py          # http://127.0.0.1:8000
 `SERVER_PORT` (اللي لوحات Pterodactyl زي Wispbyte بتحقنه)، والافتراضي
 8000، والربط على `0.0.0.0`.
 
+التشغيل مربوط بـ GitHub عن طريق `start.sh`: كل restart بيجيب أحدث
+نسخة من فرع `main` في الريبو دي (`git pull`، أو clone أول مرة)،
+وبيثبت الاعتماديات من `requirements.txt`، وبعدين يشغّل `server.py`.
+يعني أي push على `main` يوصل للسيرفر بمجرد restart، من غير رفع
+ملفات يدويًا.
+
 1. في Wispbyte (wispbyte.com/client): Create Server ← Free Plan ←
    Runtime: **Python** (أحدث نسخة متاحة).
-2. ارفع ملفات المشروع (أو اسحبها من GitHub repo دي) في مجلد السيرفر.
+2. ارفع ملف `start.sh` بس في مجلد السيرفر (مرة واحدة في الأول، وهو
+   هيجيب باقي المشروع من GitHub بنفسه).
 3. في **Startup**:
-   - Startup command: `python server.py`
-     (لو اللوحة بتطلب startup file بس، اختار `server.py`).
-   - Packages (pip، مفصولة بمسافات):
-     `curl_cffi beautifulsoup4 requests`
-     — أو سيب اللوحة تثبت من `requirements.txt` لو بتدعمها.
+   - Startup command: `sh start.sh`
+   - Packages: مش محتاج تضيف حاجة، السكربت بيثبت من
+     `requirements.txt` بنفسه.
 4. Start، وبعدين جرّب من المتصفح:
    `http://<عنوان السيرفر>:<البورت المخصص>/api/health`
    البورت المخصص بيظهر في اللوحة جنب عنوان السيرفر، وهو نفسه اللي
