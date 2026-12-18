@@ -24,7 +24,7 @@ from .config import GENRE_NAME_TO_SLUG, POPULAR_STUDIOS_MAP
 from .logger import logger
 
 BASE_URL = "https://anime3rb.com"
-DEFAULT_IMPERSONATE = "chrome120"
+DEFAULT_IMPERSONATE = os.environ.get("ANI_IMPERSONATE", "chrome")
 DEFAULT_TIMEOUT = 10
 
 
@@ -81,17 +81,17 @@ class CDNHealthManager:
 
 _cdn_health_manager = CDNHealthManager()
 
+# NOTE: no User-Agent / Sec-CH-UA here on purpose. curl_cffi's impersonation
+# sets a coherent browser header set matching the TLS fingerprint; overriding
+# it with a stale Chrome/120 UA creates a fingerprint mismatch Cloudflare
+# scores against us. Only language/accept preferences are added.
 DEFAULT_HEADERS = {
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9,ar;q=0.8",
-    "Sec-Ch-Ua": "\"Not_A Brand\";v=\"8\", \"Chromium\";v=\"120\", \"Google Chrome\";v=\"120\"",
-    "Sec-Ch-Ua-Mobile": "?0",
-    "Sec-Ch-Ua-Platform": "\"Windows\"",
-    "DNT": "1",
+    "Accept-Language": "ar-EG,ar;q=0.9,en-US;q=0.8,en;q=0.7",
     "Sec-Fetch-Dest": "document",
     "Sec-Fetch-Mode": "navigate",
     "Sec-Fetch-Site": "same-origin",
+    "Upgrade-Insecure-Requests": "1",
 }
 
 

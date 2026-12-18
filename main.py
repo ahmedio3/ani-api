@@ -17,7 +17,7 @@ from urllib.parse import parse_qs
 from app.providers import available_providers, get_provider
 from app.transport import TRANSPORT
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 CACHE = {
     "/api/health": "public, max-age=60",
     "/api/search": "public, s-maxage=300, stale-while-revalidate=600",
@@ -81,6 +81,28 @@ def app(environ, start_response):
             "status": "up", "version": VERSION, "transport": TRANSPORT,
             "providers": available_providers(), "time": int(time.time()),
         }, path)
+
+
+    if path == "/api/diag":
+        # Diagnostic: what does the provider site actually answer from THIS
+        # deployment's network? Returns status + Cloudflare headers only.
+        from app.anime3rb_engine import BASE_URL, DEFAULT_HEADERS, DEFAULT_IMPERSONATE
+        from app.transport import requests as _rq
+        out = {"target": BASE_URL, "impersonate": DEFAULT_IMPERSONATE,
+               "transport": TRANSPORT}
+        try:
+            r = _rq.get(BASE_URL, impersonate=DEFAULT_IMPERSONATE,
+                        headers=DEFAULT_HEADERS, timeout=12)
+            out["status"] = r.status_code
+            out["cf_mitigated"] = r.headers.get("cf-mitigated")
+            out["server"] = r.headers.get("server")
+            out["cf_ray"] = r.headers.get("cf-ray")
+            out["title"] = (r.text[r.text.find("<title>")+7:r.text.find("</title>")]
+                            if "<title>" in r.text else None)
+            out["body_len"] = len(r.content)
+        except Exception as exc:
+            out["error"] = f"{type(exc).__name__}: {exc}"[:300]
+        return _ok(start_response, out, "/api/health")
 
     if path not in CACHE:
         return _err(start_response, "404 Not Found", f"unknown endpoint: {path}")
