@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"main.py":{"excludeFiles":"{tests/**,REPORT.md}","maxDuration":60}}}
+{"$schema": "https://openapi.vercel.sh/vercel.json", "functions": {"main.py": {"excludeFiles": "{tests/**,REPORT.md}", "maxDuration": 60, "includeFiles": "app/providers/stardima_catalog.json"}}}

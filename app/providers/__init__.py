@@ -7,12 +7,15 @@ from .anime3rb import Anime3rbProvider
 from .animeify import AnimeifyProvider
 from .hianime import HiAnimeProvider
 from .anime_slayer import AnimeSlayerProvider
+from .stardima import StardimaProvider, StardimaKidsProvider
 
 _CLASSES = {
     "anime3rb": Anime3rbProvider,
     "animeify": AnimeifyProvider,
     "hianime": HiAnimeProvider,
     "anime_slayer": AnimeSlayerProvider,
+    "stardima": StardimaProvider,
+    "stardima_kids": StardimaKidsProvider,
 }
 
 _META = [
@@ -23,6 +26,10 @@ _META = [
     {"id": "hianime", "name": "HiAnime", "language": "en-sub",
      "status": "working", "note": "verified live on Vercel 2026-12-18: search/episodes/streams/latest (English sub)"},
     {"id": "anime_slayer", "name": "Anime Slayer", "language": "ar-sub",
+     "status": "blocked", "note": "HTTP 403 from Vercel (and local VM) 2026-12-18"},
+    {"id": "stardima", "name": "Stardima", "language": "ar-dub",
+     "status": "unknown", "note": "testing on live deployment"},
+    {"id": "stardima_kids", "name": "Stardima Kids", "language": "ar-dub",
      "status": "unknown", "note": "testing on live deployment"},
 ]
 
