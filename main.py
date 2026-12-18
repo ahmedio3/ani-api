@@ -91,7 +91,12 @@ def app(environ, start_response):
         from urllib.parse import urlparse
         target = params.get("url", "")
         host = (urlparse(target).hostname or "").lower()
-        if not (host == "ab-hunter.com" or host.endswith(".ab-hunter.com")):
+        # Mediafire (Animeify) download links are bound to the resolving
+        # IP too: from the phone they 302 to download_repair.php, an HTML
+        # page ExoPlayer reports as PARSING_CONTAINER_UNSUPPORTED.
+        # Relay them from here, where they were resolved.
+        if not (host == "ab-hunter.com" or host.endswith(".ab-hunter.com")
+                or host == "mediafire.com" or host.endswith(".mediafire.com")):
             return _err(start_response, "403 Forbidden", "host not allowed")
         from app.transport import requests as _rq
         headers = {}
@@ -103,6 +108,15 @@ def app(environ, start_response):
         except Exception as exc:
             return _err(start_response, "502 Bad Gateway",
                         f"proxy failure: {type(exc).__name__}")
+        # A repair/login HTML page is not a video: answer 502 so the app
+        # retries with a fresh resolve instead of feeding HTML to the
+        # player (PARSING_CONTAINER_UNSUPPORTED on the phone).
+        final_url = str(getattr(r, "url", "") or "")
+        ctype = (r.headers.get("Content-Type") or "").lower()
+        if "download_repair" in final_url or ctype.startswith("text/html"):
+            r.close()
+            return _err(start_response, "502 Bad Gateway",
+                        "upstream returned an HTML page, not a video")
         out_headers = [
             ("Content-Type", r.headers.get("Content-Type", "video/mp4")),
             ("Access-Control-Allow-Origin", "*"),
