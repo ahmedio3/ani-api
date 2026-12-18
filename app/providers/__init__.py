@@ -28,9 +28,9 @@ _META = [
     {"id": "anime_slayer", "name": "Anime Slayer", "language": "ar-sub",
      "status": "blocked", "note": "HTTP 403 from Vercel (and local VM) 2026-12-18"},
     {"id": "stardima", "name": "Stardima", "language": "ar-dub",
-     "status": "unknown", "note": "testing on live deployment"},
+     "status": "working", "note": "verified live on Vercel 2026-12-18: search/details/episodes/streams/latest"},
     {"id": "stardima_kids", "name": "Stardima Kids", "language": "ar-dub",
-     "status": "unknown", "note": "testing on live deployment"},
+     "status": "working", "note": "verified live on Vercel 2026-12-18: search"},
 ]
 
 _PROVIDERS = {}

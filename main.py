@@ -17,7 +17,7 @@ from urllib.parse import parse_qs
 from app.providers import available_providers, get_provider
 from app.transport import TRANSPORT
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 CACHE = {
     "/api/health": "public, max-age=60",
     "/api/search": "public, s-maxage=300, stale-while-revalidate=600",

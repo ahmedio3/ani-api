@@ -81,3 +81,22 @@
 3. بديل معماري لو احتجنا Anime3rb بالذات: التطبيق نفسه (على موبايل أحمد،
    IP سكني) يجيب الصفحات ويبعتها للـ API يحلّلها — حل أخير لو المصادر
    التانية مكفّتش.
+
+## إضافة باقي المصادر واختبارها حيًا — 2026-12-18
+اتنقلت كل مصادر ani-cli-arabic الباقية (GPL-3.0) واحد واحد، وكل مصدر اتدفع
+واتختبر على Vercel الحي https://ani-api-beige.vercel.app بعد النشر التلقائي.
+Wispbyte (http://78.154.103.33:14192) مربوط بـ GitHub Auto Update لكنه لسه
+على النسخة القديمة (anime3rb بس في health) لحد أول restart يشد الجديد.
+
+| المصدر | Vercel | Wispbyte | الدليل |
+|---|---|---|---|
+| anime3rb (ar-sub) | ❌ محجوب | ❌ محجوب | 403 Cloudflare challenge «Just a moment...» من الاستضافتين |
+| animeify (ar-sub) | ✅ شغال | ⏳ بعد restart | search naruto = 17 نتيجة أولها xNaruto/Naruto 220 حلقة؛ details/episodes/streams (Mediafire 720p mp4)/latest كلها 200 |
+| hianime (en-sub) | ✅ شغال | ⏳ بعد restart | search naruto أولها naruto-1335؛ episodes 220؛ streams m3u8 مع Referer؛ latest 200. details اتصلح (كان stub) |
+| anime_slayer (ar-sub) | ❌ محجوب | ⏳ بعد restart | search/latest = 502 provider error: HTTP 403 من Vercel (ونفسه محليًا) |
+| stardima (ar-dub) | ✅ شغال | ⏳ بعد restart | search naruto أولها id=1068 ناروتو مدبلج؛ details/episodes (عناوين عربية)/streams (720p mkv + 360p m3u8)/latest كلها 200 |
+| stardima_kids (ar-dub) | ✅ شغال | ⏳ بعد restart | search spongebob = سبونج بوب id=229 |
+
+ملحوظات: /api/health بيعرض كل المصادر وحالتها المعروفة. كتالوج Stardima
+(516KB) مضمّن في Vercel بـ includeFiles واشتغل (content_type=anime).
+Animeify أحيانًا timeout في البحث (10s) وبينجح في إعادة المحاولة.

@@ -24,8 +24,21 @@ API خفيف بـ JSON بيغلّف مصادر الأنمي من مشروع [ani
 | `GET /api/streams?id=death-note&episode=1&provider=anime3rb` | روابط التشغيل المباشرة بالجودات |
 | `GET /api/latest?provider=anime3rb&limit=20` | أحدث الحلقات |
 
-`provider` اختياري وافتراضيه `anime3rb` (المصدر الوحيد حاليًا، والبنية
-جاهزة لإضافة anime_slayer وanimeify وhianime وstardima من المشروع الأصلي).
+`provider` اختياري وافتراضيه `anime3rb`.
+
+## المصادر وحالتها (مختبرة حيًا على Vercel، 2026-12-18)
+
+| provider | اللغة | الحالة |
+|---|---|---|
+| `animeify` | ترجمة عربية | ✅ شغال (search/details/episodes/streams/latest) |
+| `stardima` | دبلجة عربية | ✅ شغال (search/details/episodes/streams/latest) |
+| `stardima_kids` | دبلجة عربية (كرتون) | ✅ شغال (search) |
+| `hianime` | ترجمة إنجليزية | ✅ شغال (search/details/episodes/streams/latest) |
+| `anime3rb` | ترجمة عربية | ❌ محجوب Cloudflare من IPs الداتا سنتر |
+| `anime_slayer` | ترجمة عربية | ❌ HTTP 403 من Vercel |
+
+`/api/health` بيعرض نفس الحالة. على Wispbyte المصادر الجديدة توصل مع أول
+restart (Auto Update من GitHub).
 
 ## التشغيل محليًا
 
