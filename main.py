@@ -83,6 +83,45 @@ def app(environ, start_response):
         }, path)
 
 
+    if path == "/api/proxy":
+        # Anime Slayer CDN tokens are bound to the IP that resolved them
+        # (this server), so the phone gets 403 on the direct link. Relay
+        # the bytes from here instead. Host allowlist only: this must
+        # never become an open proxy.
+        from urllib.parse import urlparse
+        target = params.get("url", "")
+        host = (urlparse(target).hostname or "").lower()
+        if not (host == "ab-hunter.com" or host.endswith(".ab-hunter.com")):
+            return _err(start_response, "403 Forbidden", "host not allowed")
+        from app.transport import requests as _rq
+        headers = {}
+        if environ.get("HTTP_RANGE"):
+            headers["Range"] = environ["HTTP_RANGE"]
+        try:
+            r = _rq.get(target, headers=headers, timeout=30, stream=True,
+                        allow_redirects=True)
+        except Exception as exc:
+            return _err(start_response, "502 Bad Gateway",
+                        f"proxy failure: {type(exc).__name__}")
+        out_headers = [
+            ("Content-Type", r.headers.get("Content-Type", "video/mp4")),
+            ("Access-Control-Allow-Origin", "*"),
+            ("Accept-Ranges", "bytes"),
+        ]
+        for key in ("Content-Length", "Content-Range"):
+            if r.headers.get(key):
+                out_headers.append((key, r.headers[key]))
+        start_response(f"{r.status_code} {'Partial Content' if r.status_code == 206 else 'OK' if r.status_code == 200 else 'Error'}",
+                       out_headers)
+        def _chunks():
+            try:
+                for chunk in r.iter_content(chunk_size=65536):
+                    if chunk:
+                        yield chunk
+            finally:
+                r.close()
+        return _chunks()
+
     if path == "/api/diag":
         # Diagnostic: what does the provider site actually answer from THIS
         # deployment's network? Returns status + Cloudflare headers only.

@@ -11,22 +11,29 @@ Stdlib only, threaded: a slow provider call must not block /api/health.
 Light enough for a 512 MB free tier.
 """
 import os
-from socketserver import ThreadingMixIn
-from wsgiref.simple_server import WSGIServer, make_server
 
 from main import app
-
-
-class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
-    daemon_threads = True
 
 
 def main():
     host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT") or os.environ.get("SERVER_PORT") or 8000)
     print(f"ani-api listening on http://{host}:{port}", flush=True)
-    with make_server(host, port, app, server_class=ThreadingWSGIServer) as httpd:
-        httpd.serve_forever()
+    try:
+        # waitress: proper HTTP/1.1. The stdlib wsgiref server truncated
+        # large JSON answers behind the panel proxy (IncompleteRead).
+        from waitress import serve
+        serve(app, host=host, port=port, threads=8)
+    except ImportError:
+        from socketserver import ThreadingMixIn
+        from wsgiref.simple_server import WSGIServer, make_server
+
+        class ThreadingWSGIServer(ThreadingMixIn, WSGIServer):
+            daemon_threads = True
+
+        with make_server(host, port, app,
+                         server_class=ThreadingWSGIServer) as httpd:
+            httpd.serve_forever()
 
 
 if __name__ == "__main__":
