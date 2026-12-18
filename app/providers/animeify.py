@@ -267,8 +267,10 @@ class AnimeifyProvider(BaseAnimeProvider):
             if aid in self._anime_cache:
                 return self._anime_cache[aid]
 
-        # Search by ID to fetch complete model
-        results = self.get_anime_list(filter_type="SEARCH", filter_data=aid, limit=10)
+        # Search by ID to fetch complete model. Upstream searched by the raw
+        # id, which the relevance filter drops; search by the title-ish form.
+        query = aid[1:] if aid.startswith("x") and len(aid) > 1 else aid
+        results = self.get_anime_list(filter_type="SEARCH", filter_data=query, limit=30)
         for r in results:
             if r.id.lower() == aid.lower():
                 with self._cache_lock:

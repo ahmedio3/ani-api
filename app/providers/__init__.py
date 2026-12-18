@@ -5,16 +5,20 @@
 """
 from .anime3rb import Anime3rbProvider
 from .animeify import AnimeifyProvider
+from .hianime import HiAnimeProvider
 
 _CLASSES = {
     "anime3rb": Anime3rbProvider,
     "animeify": AnimeifyProvider,
+    "hianime": HiAnimeProvider,
 }
 
 _META = [
     {"id": "anime3rb", "name": "Anime3rb", "language": "ar-sub",
      "status": "blocked", "note": "Cloudflare challenge from datacenter IPs (Vercel + Wispbyte)"},
     {"id": "animeify", "name": "Animeify", "language": "ar-sub",
+     "status": "working", "note": "verified live on Vercel 2026-12-18: search/episodes/streams/latest"},
+    {"id": "hianime", "name": "HiAnime", "language": "en-sub",
      "status": "unknown", "note": "testing on live deployment"},
 ]
 
