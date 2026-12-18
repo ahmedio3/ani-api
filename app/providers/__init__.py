@@ -1,18 +1,34 @@
-"""Provider registry. Add new providers here; the HTTP layer stays unchanged."""
+"""Provider registry. Add new providers here; the HTTP layer stays unchanged.
+
+`status` is the last verified state on the live Vercel deployment
+(2026-12-18); it is documentation for clients, not a live probe.
+"""
 from .anime3rb import Anime3rbProvider
+from .animeify import AnimeifyProvider
+
+_CLASSES = {
+    "anime3rb": Anime3rbProvider,
+    "animeify": AnimeifyProvider,
+}
+
+_META = [
+    {"id": "anime3rb", "name": "Anime3rb", "language": "ar-sub",
+     "status": "blocked", "note": "Cloudflare challenge from datacenter IPs (Vercel + Wispbyte)"},
+    {"id": "animeify", "name": "Animeify", "language": "ar-sub",
+     "status": "unknown", "note": "testing on live deployment"},
+]
 
 _PROVIDERS = {}
 
 
 def get_provider(provider_id: str):
     provider_id = (provider_id or "anime3rb").strip().lower()
+    if provider_id not in _CLASSES:
+        return None
     if provider_id not in _PROVIDERS:
-        if provider_id == "anime3rb":
-            _PROVIDERS[provider_id] = Anime3rbProvider()
-        else:
-            return None
+        _PROVIDERS[provider_id] = _CLASSES[provider_id]()
     return _PROVIDERS[provider_id]
 
 
 def available_providers():
-    return [{"id": "anime3rb", "name": "Anime3rb", "language": "ar-sub"}]
+    return [dict(m) for m in _META]

@@ -120,7 +120,7 @@ def app(environ, start_response):
                 return _err(start_response, "400 Bad Request", "missing q")
             results = provider.search_anime(q)
             if not results:
-                detail = getattr(provider.api, "search_error", None)
+                detail = getattr(provider, "search_error", None) or getattr(getattr(provider, "api", None), "search_error", None)
                 if detail:
                     return _err(start_response, "502 Bad Gateway",
                                 f"provider error: {detail}")
@@ -159,6 +159,8 @@ def app(environ, start_response):
                 return _err(start_response, "400 Bad Request",
                             "missing id/episode (or episode_id=<id>:<episode>)")
             servers = provider.get_streaming_servers(anime_id, episode)
+            if isinstance(servers, dict) and not servers.get("Qualities"):
+                servers = None
             if not servers:
                 return _err(start_response, "502 Bad Gateway",
                             "no streams resolved for this episode")
