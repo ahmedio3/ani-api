@@ -108,7 +108,26 @@ class HiAnimeProvider(BaseAnimeProvider):
         return self._parse_list(html)
 
     def get_anime_details(self, anime_id: str) -> AnimeResult:
-        return AnimeResult(id=anime_id, title_en=anime_id.replace('-', ' ').title(), title_ar="", thumbnail="")
+        # Upstream returned a stub; resolve via search + episode count so
+        # the API details endpoint returns something real.
+        title = anime_id.rsplit("-", 1)[0].replace("-", " ")
+        match = None
+        try:
+            for r in self.search_anime(title):
+                if r.id == anime_id:
+                    match = r
+                    break
+        except Exception:
+            pass
+        if match is None:
+            match = AnimeResult(id=anime_id, title_en=title.title(), title_ar=title.title())
+        try:
+            eps = self.get_episodes(anime_id)
+            if eps:
+                match.episodes = str(len(eps))
+        except Exception:
+            pass
+        return match
 
     def get_episodes(self, anime_id: str) -> List[Episode]:
         num_id = anime_id.split("-")[-1]

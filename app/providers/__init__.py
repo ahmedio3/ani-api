@@ -6,11 +6,13 @@
 from .anime3rb import Anime3rbProvider
 from .animeify import AnimeifyProvider
 from .hianime import HiAnimeProvider
+from .anime_slayer import AnimeSlayerProvider
 
 _CLASSES = {
     "anime3rb": Anime3rbProvider,
     "animeify": AnimeifyProvider,
     "hianime": HiAnimeProvider,
+    "anime_slayer": AnimeSlayerProvider,
 }
 
 _META = [
@@ -19,6 +21,8 @@ _META = [
     {"id": "animeify", "name": "Animeify", "language": "ar-sub",
      "status": "working", "note": "verified live on Vercel 2026-12-18: search/episodes/streams/latest"},
     {"id": "hianime", "name": "HiAnime", "language": "en-sub",
+     "status": "working", "note": "verified live on Vercel 2026-12-18: search/episodes/streams/latest (English sub)"},
+    {"id": "anime_slayer", "name": "Anime Slayer", "language": "ar-sub",
      "status": "unknown", "note": "testing on live deployment"},
 ]
 
