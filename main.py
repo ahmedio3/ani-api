@@ -88,10 +88,11 @@ def app(environ, start_response):
         # deployment's network? Returns status + Cloudflare headers only.
         from app.anime3rb_engine import BASE_URL, DEFAULT_HEADERS, DEFAULT_IMPERSONATE
         from app.transport import requests as _rq
-        out = {"target": BASE_URL, "impersonate": DEFAULT_IMPERSONATE,
+        imp = params.get("imp", DEFAULT_IMPERSONATE)
+        out = {"target": BASE_URL, "impersonate": imp,
                "transport": TRANSPORT}
         try:
-            r = _rq.get(BASE_URL, impersonate=DEFAULT_IMPERSONATE,
+            r = _rq.get(BASE_URL, impersonate=imp,
                         headers=DEFAULT_HEADERS, timeout=12)
             out["status"] = r.status_code
             out["cf_mitigated"] = r.headers.get("cf-mitigated")
