@@ -8,11 +8,9 @@ Endpoints (all GET, JSON envelope {ok, data, error}):
   /api/episodes?id=...&provider=anime3rb
   /api/streams?id=...&episode=1&provider=anime3rb   (episode_id=<id>:<ep> also accepted)
   /api/latest?provider=anime3rb&limit=20
-  /api/rules/anime3rb.json  (declarative in-app extraction rules, raw JSON)
 """
 import dataclasses
 import json
-import os
 import time
 from urllib.parse import parse_qs
 
@@ -27,7 +25,6 @@ CACHE = {
     "/api/episodes": "public, s-maxage=1800, stale-while-revalidate=3600",
     "/api/latest": "public, s-maxage=300, stale-while-revalidate=600",
     "/api/streams": "private, max-age=60",
-    "/api/rules/anime3rb.json": "public, max-age=300, stale-while-revalidate=3600",
 }
 
 
@@ -65,32 +62,6 @@ def _err(start_response, status, message):
                     {"ok": False, "data": None, "error": message})
 
 
-def _rules_response(start_response, filename):
-    """Serve one declarative source-rules file as raw JSON.
-
-    The app validates the schema strictly and only interprets selectors,
-    paths, patterns and headers; this is data, never executable code.
-    """
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "rules", filename)
-    try:
-        with open(path, "rb") as handle:
-            body = handle.read(64 * 1024 + 1)
-        if len(body) > 64 * 1024:
-            raise ValueError("rules file too large")
-        json.loads(body.decode("utf-8"))
-    except Exception:
-        return _err(start_response, "500 Internal Server Error",
-                    "source rules unavailable")
-    start_response("200 OK", [
-        ("Content-Type", "application/json; charset=utf-8"),
-        ("Content-Length", str(len(body))),
-        ("Access-Control-Allow-Origin", "*"),
-        ("Cache-Control", CACHE["/api/rules/anime3rb.json"]),
-    ])
-    return [body]
-
-
 def app(environ, start_response):
     path = environ.get("PATH_INFO", "/").rstrip("/") or "/"
     params = {k: v[0] for k, v in parse_qs(environ.get("QUERY_STRING", "")).items()}
@@ -110,9 +81,6 @@ def app(environ, start_response):
             "status": "up", "version": VERSION, "transport": TRANSPORT,
             "providers": available_providers(), "time": int(time.time()),
         }, path)
-
-    if path == "/api/rules/anime3rb.json":
-        return _rules_response(start_response, "anime3rb.json")
 
     if path == "/api/proxy":
         # Anime Slayer CDN tokens are bound to the IP that resolved them
